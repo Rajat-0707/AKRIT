@@ -11,14 +11,15 @@ export const DEFAULT_AVATAR_SVG = `data:image/svg+xml;utf8,
    ────────────────────────────────────────────── */
 
 const GRADIENT_PAIRS = [
-  ['#6366f1', '#8b5cf6'], // indigo → violet
-  ['#0ea5e9', '#06b6d4'], // sky → cyan
-  ['#f43f5e', '#ec4899'], // rose → pink
-  ['#f59e0b', '#f97316'], // amber → orange
-  ['#10b981', '#14b8a6'], // emerald → teal
-  ['#8b5cf6', '#a855f7'], // violet → purple
-  ['#3b82f6', '#6366f1'], // blue → indigo
-  ['#ef4444', '#f43f5e'], // red → rose
+  // Led by the logo's violet and indigo, with a few neighbours so faces stay distinct
+  ['#7853fb', '#4639f8'], // logo violet → indigo
+  ['#4338ca', '#6366f1'], // indigo
+  ['#6d28d9', '#a855f7'], // purple
+  ['#1d4ed8', '#3b82f6'], // blue
+  ['#0f766e', '#14b8a6'], // teal
+  ['#be185d', '#ec4899'], // magenta
+  ['#b45309', '#f59e0b'], // spotlight gold
+  ['#334155', '#64748b'], // slate
 ];
 
 /**
@@ -61,7 +62,7 @@ export function getInitialsAvatarSVG(name) {
   const initials = getInitials(name);
   const [c1, c2] = getAvatarGradient(name);
   // Encode for use in data URI
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs><rect width="128" height="128" rx="64" fill="url(#g)"/><text x="64" y="64" dy=".35em" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="700" font-size="48" fill="white">${initials}</text></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs><rect width="128" height="128" rx="64" fill="url(#g)"/><text x="64" y="64" dy=".35em" text-anchor="middle" font-family="'Times New Roman',Times,serif" font-weight="700" font-size="48" fill="white">${initials}</text></svg>`;
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
 

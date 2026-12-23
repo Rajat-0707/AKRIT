@@ -42,6 +42,7 @@
 
 .account-type-card {
   position: relative;
+  overflow: hidden;
   border: 2px solid var(--border-color);
   border-radius: var(--radius-xl);
   padding: var(--space-6) var(--space-5);
@@ -59,22 +60,44 @@
 }
 
 .account-type-card:hover {
-  border-color: rgba(99, 102, 241, 0.3);
+  border-color: rgba(var(--accent-rgb), 0.3);
   box-shadow: var(--shadow-lg);
   transform: translateY(-3px) scale(1.01);
 }
 
 .account-type-card.selected {
   border-color: var(--primary-purple);
-  background: rgba(99, 102, 241, 0.04);
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12), var(--shadow-md);
+  background: rgba(var(--accent-rgb), 0.04);
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.12), var(--shadow-md);
+}
+
+/* Photo strip across the top of each account card (decorative, the text says what it is) */
+.account-card-media {
+  display: block;
+  width: calc(100% + 2 * var(--space-5));
+  margin: calc(-1 * var(--space-6)) calc(-1 * var(--space-5)) var(--space-1);
+  aspect-ratio: 2 / 1;
+  object-fit: cover;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.account-type-card:hover .account-card-media {
+  transform: scale(1.03);
+}
+
+.account-type-card .account-icon-wrap {
+  margin-top: calc(-1 * var(--space-8));
+  position: relative;
+  border: 3px solid var(--background-white);
+  background: var(--background-white);
+  box-shadow: inset 0 0 0 48px rgba(var(--accent-rgb), 0.1);
 }
 
 .account-icon-wrap {
   width: 48px;
   height: 48px;
   border-radius: var(--radius-md);
-  background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(139, 92, 246, 0.08));
+  background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.1), rgba(var(--accent-rgb), 0.08));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -123,18 +146,20 @@
   position: absolute;
   top: var(--space-4);
   right: var(--space-4);
+  z-index: 1;
 }
 
 .selection-circle {
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  border: 2px solid var(--border-color);
+  background: rgba(255, 255, 255, 0.9);
+  border: 2px solid rgba(255, 255, 255, 0.9);
   transition: border-color var(--transition-fast);
 }
 
 .account-type-card:hover .selection-circle {
-  border-color: rgba(99, 102, 241, 0.4);
+  border-color: rgba(var(--accent-rgb), 0.4);
 }
 
 .continue-btn {
@@ -173,45 +198,72 @@
 }
 
 .auth-hero {
-  background: radial-gradient(circle at top left, rgba(79, 70, 229, 0.05), transparent 70%), var(--background-white);
-  border: 1px solid var(--border-color);
+  /* Photo panel: each page passes its own image through --auth-img */
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  min-height: 460px;
+  background: var(--stage) var(--auth-img, none) center / cover no-repeat;
+  color: var(--stage-text);
   border-radius: var(--radius-xl);
   padding: var(--space-10);
   box-shadow: var(--shadow-lg);
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-end;
+}
+
+.auth-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(var(--stage-rgb), 0.05) 15%, rgba(var(--stage-rgb), 0.55) 55%, rgba(var(--stage-rgb), 0.92) 100%);
 }
 
 .auth-badge {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  padding: var(--space-2) var(--space-4);
+  padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-full);
-  background: rgba(99, 102, 241, 0.1);
-  color: var(--primary-purple);
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: var(--stage-text);
   font-weight: 600;
-  font-size: 0.85rem;
-  letter-spacing: 0.02em;
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
   margin-bottom: var(--space-4);
   align-self: flex-start;
 }
 
 .auth-hero h1 {
-  font-size: clamp(2rem, 4vw, 2.75rem);
-  line-height: 1.15;
-  margin-bottom: var(--space-4);
-  color: var(--text-primary);
-  font-weight: 800;
+  font-size: clamp(2rem, 3.6vw, 2.75rem);
+  line-height: 1.08;
+  margin-bottom: var(--space-3);
+  color: var(--stage-text);
+  font-weight: 650;
   letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 
 .auth-hero p {
-  color: var(--text-secondary);
-  max-width: 48ch;
-  font-size: 1.05rem;
+  color: #dcd8f2;
+  max-width: 46ch;
+  font-size: 1rem;
   line-height: 1.6;
+}
+
+@media (max-width: 900px) {
+  .auth-hero {
+    min-height: 240px;
+    padding: var(--space-6);
+  }
+  .auth-hero p {
+    display: none; /* the photo and heading carry it; keep the form close to the top */
+  }
 }
 
 .auth-card {
@@ -232,8 +284,8 @@
 
 .auth-title {
   margin: 0;
-  font-size: 1.75rem;
-  font-weight: 700;
+  font-size: 1.85rem;
+  font-weight: 650;
   color: var(--text-primary);
   letter-spacing: -0.02em;
 }

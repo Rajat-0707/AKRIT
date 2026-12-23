@@ -2,6 +2,8 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import Navbar from "../components/Navbar";
+import Footer from "../components/Footer";
 import "../css/ServicePage.css";
 import { apiBase, fetchJSON } from "../utils/api";
 import { getUser } from "../utils/auth";
@@ -12,23 +14,40 @@ const serviceMeta = {
     name: 'Professional Vocalists',
     description: 'Talented singers for weddings, corporate events, and special celebrations',
     icon: '🎤',
+    img: '/images/category-singer.webp',
+    alt: 'A vintage microphone in a beam of stage light',
   },
   dance: {
     name: 'Dance Performance Groups',
     description: 'Dynamic dance troupes specializing in various styles and cultural performances',
     icon: '💃',
+    img: '/images/category-dance.webp',
+    alt: 'A mirror ball throwing rays of light across a dark room',
   },
   choreographer: {
     name: 'Creative Choreographers',
     description: 'Expert choreographers who create stunning dance sequences and performances',
     icon: '🎭',
+    img: '/images/category-choreographer.webp',
+    alt: 'An empty rehearsal hall, its floor reflecting two windows',
   },
   teacher: {
     name: 'Vocal Coaches & Instructors',
     description: 'Professional vocal trainers and music educators for all skill levels',
     icon: '🎼',
+    img: '/images/category-teacher.webp',
+    alt: 'Piano keys in low violet light',
   }
 };
+
+// Values must match the API's sort enum (newest, rating, price_low, price_high, distance);
+// the old budget_asc / budget_desc / name values were rejected with a 400.
+const SORT_OPTIONS = [
+  { value: 'featured', label: 'Newest' },
+  { value: 'rating', label: 'Highest rated' },
+  { value: 'price_low', label: 'Price: low to high' },
+  { value: 'price_high', label: 'Price: high to low' },
+];
 
 function ArtistAvatar({ artist, size = 48 }) {
   const [err, setErr] = useState(false);
@@ -88,28 +107,40 @@ export default function ServicePage() {
 
   if (!service) {
     return (
-      <div className="service-not-found">
-        <div className="container">
-          <h1>Service Not Found</h1>
-          <p>The requested service could not be found.</p>
-          <Link to="/" className="btn btn-primary">Back to Home</Link>
+      <div className="app-container">
+        <Navbar />
+        <div className="service-not-found">
+          <div className="container">
+            <h1>Service not found</h1>
+            <p>The requested service could not be found.</p>
+            <Link to="/" className="btn btn-purple">Back to home</Link>
+          </div>
         </div>
+        <Footer />
       </div>
     );
   }
 
   return (
-    <div className="service-page">
-      <div className="back-nav">
-        <div className="container">
-          <Link to="/" className="back-link">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M19 12H5M12 19l-7-7 7-7"/>
-            </svg>
-            <span>Back to Services</span>
-          </Link>
+    <div className="service-page app-container">
+      <Navbar />
+
+      <header className="svc-hero">
+        <div className="container svc-hero__grid">
+          <div className="svc-hero__text">
+            <nav className="svc-crumbs" aria-label="Breadcrumb">
+              <Link to="/">Home</Link>
+              <span aria-hidden="true">/</span>
+              <span aria-current="page">{service.name}</span>
+            </nav>
+            <h1>{service.name}</h1>
+            <p>{service.description}</p>
+          </div>
+          <figure className="svc-hero__media">
+            <img src={service.img} alt={service.alt} width="720" height="900" decoding="async" fetchPriority="high" />
+          </figure>
         </div>
-      </div>
+      </header>
 
       <main className="service-main">
         <div className="container">
@@ -126,11 +157,9 @@ export default function ServicePage() {
                 onChange={(e) => handleSortChange(e.target.value)}
                 className="sort-select"
               >
-                <option value="featured">Featured</option>
-                <option value="rating">Highest Rated</option>
-                <option value="budget_asc">Price: Low to High</option>
-                <option value="budget_desc">Price: High to Low</option>
-                <option value="name">Name A-Z</option>
+                {SORT_OPTIONS.map((o) => (
+                  <option key={o.value} value={o.value}>{o.label}</option>
+                ))}
               </select>
             </div>
           </div>
@@ -261,6 +290,8 @@ export default function ServicePage() {
           )}
         </div>
       </main>
+
+      <Footer />
     </div>
   );
 }

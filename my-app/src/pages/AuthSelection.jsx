@@ -14,6 +14,7 @@ const AuthSelection = () => {
       to: "/auth/client",
       title: "Event Organizer",
       description: "Find and book professional talent for your events",
+      media: "/images/join-venue.webp",
       icon: (
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
           <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
@@ -33,6 +34,7 @@ const AuthSelection = () => {
       to: "/auth/artist",
       title: "Professional Artist",
       description: "Showcase your talent and connect with clients",
+      media: "/images/join-backstage.webp",
       icon: (
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
           <path d="M9 18V5l12-2v13"/>
@@ -74,6 +76,7 @@ const AuthSelection = () => {
                 onClick={() => setSelected(opt.id)}
                 aria-pressed={selected === opt.id}
               >
+                <img className="account-card-media" src={opt.media} alt="" width="720" height="360" loading="lazy" decoding="async" />
                 <div className="account-icon-wrap">{opt.icon}</div>
                 <h3 className="account-card-title">{opt.title}</h3>
                 <p className="account-card-desc">{opt.description}</p>

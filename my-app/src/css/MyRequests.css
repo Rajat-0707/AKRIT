@@ -249,7 +249,7 @@
 }
 
 .artist-response {
-  background: rgba(99, 102, 241, 0.05);
+  background: rgba(var(--accent-rgb), 0.05);
   border-left: 4px solid var(--primary-purple);
 }
 

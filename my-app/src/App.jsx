@@ -13,6 +13,7 @@ import ArtistProfile from "./pages/ArtistProfile";
 import ArtistDashboard from "./pages/ArtistDashboard";
 import MyRequests from "./pages/MyRequests";
 import ReceivedBookings from "./pages/ReceivedBookings";
+import Toaster from "./components/Toaster";
 import "./css/App.css";
 import { getToken, clearToken } from "./utils/auth";
 
@@ -31,14 +32,15 @@ const App = () => {
     }, { threshold: 0.05, rootMargin: "0px 0px -20px 0px" });
 
     const selectors = [
-      '.card', '.featured-card', '.compact-artist-card',
+      '.card', '.compact-artist-card',
       '.hero-title', '.hero-description', '.hero-buttons',
       '.service-header', '.service-hero h1', '.service-hero p',
       '.section-header', '.filter-bar', '.footer', '.aboutus-card',
       '.booking-card', '.pricing-section', '.artist-info',
       '.booking-details', '.client-message', '.your-response',
       '.booking-message', '.artist-response', '.dash-panel',
-      '.account-type-card', '.login-form-container'
+      '.account-type-card', '.login-form-container', '.craft-tile-item',
+      '.talent__grid > li'
     ].join(', ');
     
     const observeElements = () => {
@@ -94,20 +96,24 @@ const App = () => {
   }
 
   return (
-    <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/auth" element={<AuthSelection />} />
-      <Route path="/auth/client" element={<ClientAuth />} />
-      <Route path="/auth/artist" element={<ArtistAuth />} />
-      <Route path="/login" element={<Login />} />
-      <Route path="/dashboard" element={<ArtistDashboard />} />
-      <Route path="/my-requests" element={<MyRequests />} />
-      <Route path="/received-bookings" element={<ReceivedBookings />} />
-      <Route path="/services/:serviceId" element={<ServicePage />} />
-      <Route path="/search" element={<SearchArtists />} />
-      <Route path="/artists/:id" element={<ArtistProfile />} />
-      <Route path="/about" element={<About />} />
-    </Routes>
+    <>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/auth" element={<AuthSelection />} />
+        <Route path="/auth/client" element={<ClientAuth />} />
+        <Route path="/auth/artist" element={<ArtistAuth />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/dashboard" element={<ArtistDashboard />} />
+        <Route path="/my-requests" element={<MyRequests />} />
+        <Route path="/received-bookings" element={<ReceivedBookings />} />
+        <Route path="/services/:serviceId" element={<ServicePage />} />
+        <Route path="/search" element={<SearchArtists />} />
+        <Route path="/artists/:id" element={<ArtistProfile />} />
+        <Route path="/about" element={<About />} />
+      </Routes>
+      {/* One toast host for the whole app; switch to position="top-center" if preferred */}
+      <Toaster position="bottom-right" />
+    </>
   );
 };
 

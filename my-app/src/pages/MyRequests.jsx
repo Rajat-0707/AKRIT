@@ -5,9 +5,11 @@ import Footer from "../components/Footer";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { apiBase } from "../utils/api";
-import { DEFAULT_AVATAR_SVG } from "../utils/avatar";
+import { getAvatarSrc } from "../utils/avatar";
 import { authFetch, getUser } from "../utils/auth";
+import { toast } from "../utils/toast";
 import "../css/MyRequests.css";
+import LoadingDots from "../components/LoadingDots";
 
 export default function MyRequests() {
   const navigate = useNavigate();
@@ -16,6 +18,7 @@ export default function MyRequests() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [filter, setFilter] = useState("all");
+  const [cancellingId, setCancellingId] = useState(null);
 
   useEffect(() => {
     if (!user) {
@@ -50,6 +53,7 @@ export default function MyRequests() {
       return;
     }
 
+    setCancellingId(bookingId);
     try {
       const res = await authFetch(`${apiBase()}/api/bookings/${bookingId}`, {
         method: "DELETE",
@@ -61,10 +65,12 @@ export default function MyRequests() {
         throw new Error(data.error || "Failed to cancel booking");
       }
 
+      toast.success("Booking request cancelled");
       fetchBookings();
     } catch (err) {
-      console.error("Error cancelling booking:", err);
-      alert(err.message || "Failed to cancel booking");
+      toast.error(err.message || "Could not cancel the request. Please try again.");
+    } finally {
+      setCancellingId(null);
     }
   };
 
@@ -168,11 +174,7 @@ export default function MyRequests() {
                     <div className="booking-header">
                       <div className="artist-info">
                         <img
-                          src={
-                            booking.artist_id?.img_url ||
-                            booking.artist_id?.img ||
-                            '/avt.png'
-                          }
+                          src={getAvatarSrc(booking.artist_id)}
                           alt={booking.artist_id?.name}
                           className="artist-avatar"
                         />
@@ -252,10 +254,12 @@ export default function MyRequests() {
                       <div className="booking-actions">
                         <Button
                           variant="outline"
-                          className="cancel-btn"
+                          className={`cancel-btn${cancellingId === booking._id ? " is-loading" : ""}`}
+                          disabled={!!cancellingId}
+                          aria-busy={cancellingId === booking._id}
                           onClick={() => cancelBooking(booking._id)}
                         >
-                          Cancel Request
+                          {cancellingId === booking._id ? <>Cancelling<LoadingDots /></> : "Cancel Request"}
                         </Button>
                       </div>
                     )}

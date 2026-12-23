@@ -79,7 +79,7 @@
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-  background-image: linear-gradient(to right, var(--primary-purple), #ec4899);
+  background-image: linear-gradient(to right, var(--primary-purple), var(--brass));
 }
 
 .backdrop-blur {
@@ -200,7 +200,7 @@
 .form-group textarea:focus {
   outline: none;
   border-color: var(--primary-purple);
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.15);
   background: var(--background-white);
 }
 
@@ -260,4 +260,82 @@ hr {
   .about-content, .contact-content {
     grid-template-columns: 1fr;
   }
+}
+
+/* ── About page ── */
+.about-banner {
+  position: relative;
+  min-height: min(62svh, 560px);
+  display: flex;
+  align-items: flex-end;
+  background: var(--stage);
+  color: var(--stage-text);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.about-banner img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+  z-index: -2;
+}
+
+.about-banner::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(var(--stage-rgb), 0) 30%, rgba(var(--stage-rgb), 0.85) 100%);
+}
+
+.about-banner__text {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--space-12) var(--space-4);
+}
+
+.about-banner .eyebrow {
+  color: var(--spot);
+}
+
+.about-banner h1 {
+  font-size: clamp(2.2rem, 5vw, 4rem);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  max-width: 18ch;
+  text-wrap: balance;
+}
+
+.about-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--space-10);
+}
+
+.about-section .about-columns h2 {
+  text-align: left;
+  font-size: 1.5rem;
+  margin-bottom: var(--space-3);
+}
+
+.about-section .about-columns h2::after {
+  display: none;
+}
+
+.about-columns p {
+  color: var(--text-secondary);
+  line-height: 1.7;
+  margin-bottom: var(--space-3);
+}
+
+.about-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  padding-top: 0;
 }

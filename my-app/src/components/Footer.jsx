@@ -5,7 +5,7 @@ const Footer = () => {
     <footer className="footer">
       <div className="footer-container">
         <div className="footer-column">
-          <h3>Akrit</h3>
+          <h3 className="footer-brand">Akrit</h3>
           <p>
             Connect with professional performers, choreographers, and vocal coaches. 
             Elevate your events with verified industry talent or advance your artistic career.

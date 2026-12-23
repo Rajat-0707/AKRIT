@@ -1,15 +1,20 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import { Button } from "../components/ui/button";
 import "../css/auth.css";
 import { setToken } from "../utils/auth";
 import { apiBase, fetchJSON } from "../utils/api";
+import { toast } from "../utils/toast";
+import LoadingDots from "../components/LoadingDots";
 
 const Login = () => {
   const navigate = useNavigate();
-  const [form, setForm] = useState({ email: "", password: "", role: "" });
+  const location = useLocation();
+  // Coming from sign-up: the new account's email is already filled in.
+  const prefillEmail = location.state?.email || "";
+  const [form, setForm] = useState({ email: prefillEmail, password: "", role: "" });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -20,6 +25,7 @@ const Login = () => {
 
   const submit = async (e) => {
     e.preventDefault();
+    if (loading) return;
     setError("");
     setLoading(true);
     try {
@@ -34,11 +40,9 @@ const Login = () => {
       });
       if (data.token) setToken(data.token);
       try { localStorage.setItem('ac_user', JSON.stringify(data.user || {})); } catch {}
-      if ((data.user?.role || '') === 'artist') {
-        navigate("/");
-      } else {
-        navigate("/");
-      }
+      const firstName = (data.user?.name || "").trim().split(/\s+/)[0];
+      toast.success(firstName ? `Welcome back, ${firstName}` : "Signed in");
+      navigate("/");
     } catch (err) {
       setError(err.message || "Something went wrong");
     } finally {
@@ -51,14 +55,15 @@ const Login = () => {
       <div className="auth-page">
         <Navbar />
         <div className="auth-wrapper">
-          <section className="auth-hero">
+          <section className="auth-hero" style={{ "--auth-img": "url(/images/auth-seats.webp)" }}>
             <h1>Sign in to continue</h1>
             <p>
               Access your dashboard to manage bookings, update your profile, and connect with the
               community. New here? Create an account in seconds.
             </p>
             <div style={{ marginTop: 12 }}>
-<Link to="/auth" className="btn btn-outlinehover:bg-blue-50 transition-colors duration-200 hover:text-blue-700">Create an account</Link>            </div>
+              <Link to="/auth" className="btn btn-on-stage">Create an account</Link>
+            </div>
           </section>
 
           <section className="auth-card">
@@ -84,6 +89,7 @@ const Login = () => {
                 type="password"
                 placeholder="Password"
                 className="form-input"
+                autoFocus={!!prefillEmail}
                 required
               />
 
@@ -98,10 +104,15 @@ const Login = () => {
                 <label htmlFor="remember">Remember me</label>
               </div>
 
-              {error && <div className="error" style={{ color: "#b91c1c" }}>{error}</div>}
+              {error && <div className="error" role="alert" style={{ color: "#b91c1c" }}>{error}</div>}
 
-              <Button className="btn btn-purple btn-full" type="submit" disabled={loading}>
-                {loading ? "Logging in..." : "Login"}
+              <Button
+                className={`btn btn-purple btn-full${loading ? " is-loading" : ""}`}
+                type="submit"
+                disabled={loading}
+                aria-busy={loading}
+              >
+                {loading ? <>Logging in<LoadingDots /></> : "Login"}
               </Button>
               <div className="helper-text">Forgot password? <a href="#">Reset it</a></div>
             </form>

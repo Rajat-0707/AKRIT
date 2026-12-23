@@ -1,22 +1,28 @@
+import { useState } from "react";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import { Button } from "../components/ui/button";
 import "../css/auth.css";
 import { useNavigate } from "react-router-dom";
 import { apiBase, fetchJSON } from "../utils/api";
+import { toast } from "../utils/toast";
+import LoadingDots from "../components/LoadingDots";
 
 const ArtistAuth = () => {
   const navigate = useNavigate();
+  const [submitting, setSubmitting] = useState(false);
 
   const submit = async (e) => {
     e.preventDefault();
+    if (submitting) return;
     const fd = new FormData(e.currentTarget);
     const password = fd.get("password");
     const confirm = fd.get("confirm");
     if (password !== confirm) {
-      alert("Passwords do not match");
+      toast.error("Passwords do not match");
       return;
     }
+    setSubmitting(true);
     try {
       const photoFile = fd.get("photo");
       
@@ -32,12 +38,12 @@ const ArtistAuth = () => {
         formData.append("password", password);
         formData.append("photo", photoFile);
         
-        const data = await fetchJSON(`${apiBase()}/api/register`, {
+        await fetchJSON(`${apiBase()}/api/register`, {
           method: "POST",
           body: formData,
         });
       } else {
-        const data = await fetchJSON(`${apiBase()}/api/register`, {
+        await fetchJSON(`${apiBase()}/api/register`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -52,11 +58,12 @@ const ArtistAuth = () => {
           }),
         });
       }
-      alert("Account created! Sign in now");
-      navigate("/login");
+      toast.success("Account created. Sign in to continue.");
+      navigate("/login", { state: { email: fd.get("email") || "" } });
     } catch (err) {
-      console.error(err);
-      alert(err.message || "Something went wrong");
+      toast.error(err.message || "Could not create your account. Please try again.");
+    } finally {
+      setSubmitting(false);
     }
   };
   return (
@@ -64,7 +71,7 @@ const ArtistAuth = () => {
       <Navbar />
 
       <div className="auth-wrapper">
-        <section className="auth-hero">
+        <section className="auth-hero" style={{ "--auth-img": "url(/images/auth-backstage.webp)" }}>
           <span className="auth-badge">Professional Artist</span>
           <h1>Showcase your talent. Get discovered.</h1>
           <p>
@@ -113,7 +120,14 @@ const ArtistAuth = () => {
               <label htmlFor="terms">I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></label>
             </div>
 
-            <Button className="btn btn-purple btn-full" type="submit">Create Account</Button>
+            <Button
+              className={`btn btn-purple btn-full${submitting ? " is-loading" : ""}`}
+              type="submit"
+              disabled={submitting}
+              aria-busy={submitting}
+            >
+              {submitting ? <>Signing up<LoadingDots /></> : "Create Account"}
+            </Button>
             <div className="helper-text">We'll never share your information without permission.</div>
           </form>
         </section>

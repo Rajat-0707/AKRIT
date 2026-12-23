@@ -6,7 +6,9 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { apiBase } from "../utils/api";
 import { authFetch } from "../utils/auth";
+import { toast } from "../utils/toast";
 import "../css/ArtistDashboard.css";
+import LoadingDots from "../components/LoadingDots";
 
 export default function ArtistDashboard({ showLayout = true }) {
   const navigate = useNavigate();
@@ -18,15 +20,6 @@ export default function ArtistDashboard({ showLayout = true }) {
   const [showEditRates, setShowEditRates] = useState(false);
   const [showEditAvailability, setShowEditAvailability] = useState(false);
   const [form, setForm] = useState({ name: "", city: "", service: "", bio: "", img: "", budget_min: "", budget_max: "", availability: "" });
-  const [toasts, setToasts] = useState([]);
-
-  const showToast = (type, message) => {
-    const id = Date.now() + Math.random();
-    setToasts((t) => [...t, { id, type, message }]);
-    setTimeout(() => {
-      setToasts((t) => t.filter((x) => x.id !== id));
-    }, 3000);
-  };
 
   useEffect(() => {
     let mounted = true;
@@ -82,7 +75,6 @@ export default function ArtistDashboard({ showLayout = true }) {
         padding: "3rem 2rem",
         maxWidth: 1600,
         margin: "0 auto",
-        fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
         background: "linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%)",
         minHeight: "80vh"
       }}>
@@ -123,7 +115,7 @@ export default function ArtistDashboard({ showLayout = true }) {
                     height: "80px",
                     borderRadius: "50%",
                     overflow: "hidden",
-                    border: "3px solid #8b5cf6",
+                    border: "3px solid var(--primary-purple)",
                     flexShrink: 0
                   }}>
                     {profile?.img ? (
@@ -179,12 +171,12 @@ export default function ArtistDashboard({ showLayout = true }) {
             
                 <Button
                   className="btn btn-purple"
-                  onClick={() => { setShowEditProfile((s)=>!s); showToast('info', 'Edit Profile opened'); }}
+                  onClick={() => { setShowEditProfile((s)=>!s); }}
                   style={{
                     padding: "0.75rem 1.5rem",
                     fontSize: "0.875rem",
                     fontWeight: "600",
-                    background: "linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%)",
+                    background: "var(--primary-purple)",
                     border: "none",
                     color: "white",
                     cursor: "pointer",
@@ -195,7 +187,7 @@ export default function ArtistDashboard({ showLayout = true }) {
                 </Button>
                 <Button
                   variant="outline"
-                  onClick={() => { setShowEditRates((s)=>!s); showToast('info', 'Update Rates opened'); }}
+                  onClick={() => { setShowEditRates((s)=>!s); }}
                   style={{
                     padding: "0.75rem 1.5rem",
                     fontSize: "0.875rem",
@@ -211,7 +203,7 @@ export default function ArtistDashboard({ showLayout = true }) {
                 </Button>
                 <Button
                   variant="outline"
-                  onClick={() => { setShowEditAvailability((s)=>!s); showToast('info', 'Set Availability opened'); }}
+                  onClick={() => { setShowEditAvailability((s)=>!s); }}
                   style={{
                     padding: "0.75rem 1.5rem",
                     fontSize: "0.875rem",
@@ -404,7 +396,6 @@ export default function ArtistDashboard({ showLayout = true }) {
                       if (el) {
                         el.scrollIntoView({ behavior: "smooth", block: "start" });
                       }
-                      showToast('info', 'Viewing your profile');
                     }}
                     style={{
                       padding: "1rem",
@@ -421,12 +412,12 @@ export default function ArtistDashboard({ showLayout = true }) {
                   </Button>
                   <Button
                     className="btn btn-purple"
-                    onClick={() => { setShowEditProfile((s)=>!s); showToast('info','Edit Profile opened'); }}
+                    onClick={() => { setShowEditProfile((s)=>!s); }}
                     style={{
                       padding: "1rem",
                       fontSize: "0.875rem",
                       fontWeight: "600",
-                      background: "linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%)",
+                      background: "var(--primary-purple)",
                       border: "none",
                       color: "white",
                       cursor: "pointer",
@@ -437,12 +428,12 @@ export default function ArtistDashboard({ showLayout = true }) {
                   </Button>
                   <Button
                     className="btn btn-purple"
-                    onClick={() => { setShowEditRates((s)=>!s); showToast('info','Update Rates opened'); }}
+                    onClick={() => { setShowEditRates((s)=>!s); }}
                     style={{
                       padding: "1rem",
                       fontSize: "0.875rem",
                       fontWeight: "600",
-                      background: "linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%)",
+                      background: "var(--primary-purple)",
                       border: "none",
                       color: "white",
                       cursor: "pointer",
@@ -453,12 +444,12 @@ export default function ArtistDashboard({ showLayout = true }) {
                   </Button>
                   <Button
                     className="btn btn-purple"
-                    onClick={() => { setShowEditAvailability((s)=>!s); showToast('info','Set Availability opened'); }}
+                    onClick={() => { setShowEditAvailability((s)=>!s); }}
                     style={{
                       padding: "1rem",
                       fontSize: "0.875rem",
                       fontWeight: "600",
-                      background: "linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%)",
+                      background: "var(--primary-purple)",
                       border: "none",
                       color: "white",
                       cursor: "pointer",
@@ -512,7 +503,7 @@ export default function ArtistDashboard({ showLayout = true }) {
                       padding: "0.75rem 1.5rem",
                       fontSize: "0.875rem",
                       fontWeight: "600",
-                      background: "linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%)",
+                      background: "var(--primary-purple)",
                       border: "none",
                       color: "white",
                       cursor: "pointer",
@@ -559,7 +550,7 @@ export default function ArtistDashboard({ showLayout = true }) {
       {!loading && !error && (
         <>
           {showEditProfile && (
-            <div className="modal-backdrop" onClick={(e)=>{ if (e.target === e.currentTarget) { setShowEditProfile(false); showToast('info','Edit cancelled'); }}}>
+            <div className="modal-backdrop" onClick={(e)=>{ if (e.target === e.currentTarget) { setShowEditProfile(false); }}}>
               <div className="modal" role="dialog" aria-modal="true">
                 <Card className="dash-panel" style={{
                   background: "rgba(255, 255, 255, 1)",
@@ -607,8 +598,8 @@ export default function ArtistDashboard({ showLayout = true }) {
                       </label>
                     </div>
                     <div className="panel-actions">
-                      <Button variant="outline" className="btn btn-secondary"onClick={() => { setShowEditProfile(false); showToast('info','Edit cancelled'); }}>Cancel</Button>
-                      <Button className="btn btn-purple" disabled={saving} onClick={async()=>{
+                      <Button variant="outline" className="btn btn-secondary"onClick={() => { setShowEditProfile(false); }}>Cancel</Button>
+                      <Button className={`btn btn-purple${saving ? " is-loading" : ""}`} disabled={saving} aria-busy={saving} onClick={async()=>{
                         setSaving(true);
                         try {
                           if (form.newPhoto && form.newPhoto.size > 0) {
@@ -635,11 +626,11 @@ export default function ArtistDashboard({ showLayout = true }) {
                             setProfile(p=>({ ...(p||{}), name: form.name, city: form.city, service: form.service, bio: form.bio, img: form.img }));
                           }
                           setShowEditProfile(false);
-                          showToast('success', 'Profile updated successfully');
+                          toast.success('Profile updated');
                         } catch (e) {
-                          showToast('error', e.message || 'Failed to save');
+                          toast.error(e.message || 'Could not save. Please try again.');
                         } finally { setSaving(false); }
-                      }}>{saving? 'Saving…':'Save Changes'}</Button>
+                      }}>{saving ? <>Saving<LoadingDots /></> : 'Save Changes'}</Button>
                     </div>
                   </CardContent>
                 </Card>
@@ -648,7 +639,7 @@ export default function ArtistDashboard({ showLayout = true }) {
           )}
 
           {showEditRates && (
-            <div className="modal-backdrop" onClick={(e)=>{ if (e.target === e.currentTarget) { setShowEditRates(false); showToast('info','Edit cancelled'); }}}>
+            <div className="modal-backdrop" onClick={(e)=>{ if (e.target === e.currentTarget) { setShowEditRates(false); }}}>
               <div className="modal" role="dialog" aria-modal="true">
                 <Card className="dash-panel" style={{
                   background: "rgba(255, 255, 255, 1)",
@@ -668,8 +659,8 @@ export default function ArtistDashboard({ showLayout = true }) {
                       </label>
                     </div>
                     <div className="panel-actions">
-                      <Button variant="outline" className="btn btn-secondary"onClick={() => { setShowEditRates(false); showToast('info','Edit cancelled'); }}>Cancel</Button>
-                      <Button className="btn btn-purple" disabled={saving} onClick={async()=>{
+                      <Button variant="outline" className="btn btn-secondary"onClick={() => { setShowEditRates(false); }}>Cancel</Button>
+                      <Button className={`btn btn-purple${saving ? " is-loading" : ""}`} disabled={saving} aria-busy={saving} onClick={async()=>{
                         setSaving(true);
                         try {
                           const payload = { budget_min: form.budget_min === '' ? null : Number(form.budget_min), budget_max: form.budget_max === '' ? null : Number(form.budget_max) };
@@ -678,11 +669,11 @@ export default function ArtistDashboard({ showLayout = true }) {
                           if (!res.ok || data.success === false) throw new Error(data.error || `Failed (${res.status})`);
                           setProfile(p=>({ ...(p||{}), budget_min: payload.budget_min, budget_max: payload.budget_max }));
                           setShowEditRates(false);
-                          showToast('success', 'Rates updated successfully');
+                          toast.success('Rates updated');
                         } catch (e) {
-                          showToast('error', e.message || 'Failed to save');
+                          toast.error(e.message || 'Could not save. Please try again.');
                         } finally { setSaving(false); }
-                      }}>{saving? 'Saving…':'Save Rates'}</Button>
+                      }}>{saving ? <>Saving<LoadingDots /></> : 'Save Rates'}</Button>
                     </div>
                   </CardContent>
                 </Card>
@@ -691,7 +682,7 @@ export default function ArtistDashboard({ showLayout = true }) {
           )}
 
           {showEditAvailability && (
-            <div className="modal-backdrop" onClick={(e)=>{ if (e.target === e.currentTarget) { setShowEditAvailability(false); showToast('info','Edit cancelled'); }}}>
+            <div className="modal-backdrop" onClick={(e)=>{ if (e.target === e.currentTarget) { setShowEditAvailability(false); }}}>
               <div className="modal" role="dialog" aria-modal="true">
                 <Card className="dash-panel" style={{
                   background: "rgba(255, 255, 255, 1)",
@@ -712,8 +703,8 @@ export default function ArtistDashboard({ showLayout = true }) {
                       </label>
                     </div>
                     <div className="panel-actions">
-                      <Button variant="outline" className="btn btn-secondary" onClick={() => { setShowEditAvailability(false); showToast('info','Edit cancelled'); }}>Cancel</Button>
-                      <Button className="btn btn-purple" disabled={saving} onClick={async()=>{
+                      <Button variant="outline" className="btn btn-secondary" onClick={() => { setShowEditAvailability(false); }}>Cancel</Button>
+                      <Button className={`btn btn-purple${saving ? " is-loading" : ""}`} disabled={saving} aria-busy={saving} onClick={async()=>{
                         setSaving(true);
                         try {
                           const res = await authFetch(`${apiBase()}/api/artist/update`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ availability: form.availability }) });
@@ -721,11 +712,11 @@ export default function ArtistDashboard({ showLayout = true }) {
                           if (!res.ok || data.success === false) throw new Error(data.error || `Failed (${res.status})`);
                           setProfile(p=>({ ...(p||{}), availability: form.availability }));
                           setShowEditAvailability(false);
-                          showToast('success', 'Availability updated successfully');
+                          toast.success('Availability updated');
                         } catch (e) {
-                          showToast('error', e.message || 'Failed to save');
+                          toast.error(e.message || 'Could not save. Please try again.');
                         } finally { setSaving(false); }
-                      }}>{saving? 'Saving…':'Save Availability'}</Button>
+                      }}>{saving ? <>Saving<LoadingDots /></> : 'Save Availability'}</Button>
                     </div>
                   </CardContent>
                 </Card>
@@ -735,14 +726,6 @@ export default function ArtistDashboard({ showLayout = true }) {
         </>
       )}
 
-      <div className="toast-container">
-        {toasts.map(t => (
-          <div key={t.id} className={`toast toast-${t.type}`} onClick={() => setToasts(ts => ts.filter(x => x.id !== t.id))}>
-            <div className="toast-dot" />
-            <div className="toast-message">{t.message}</div>
-          </div>
-        ))}
-      </div>
     </>
   );
 

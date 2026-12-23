@@ -1,46 +1,73 @@
-import React from "react";
+import { Link } from "react-router-dom";
+import Navbar from "../components/Navbar";
+import Footer from "../components/Footer";
 
 const About = () => {
   return (
-    <section className="about-section">
-      <div className="section-container">
- <img src="/logo.png" alt="Akrit logo" style={{ height: 48, width: 48, objectFit: "contain", marginBottom: 12, backgroundColor: "transparent" }} />  
-        <h2>About Akrit</h2>
-        <div className="about-content">
-          <div className="about-image">
-            <img src="/logo.png" alt="Akrit showcase" />
-          </div>
-          <div className="about-text">
-            <h3>Our Mission</h3>
-            <p>
-              Akrit was founded with a simple yet powerful vision: to create a seamless
-              platform where professional artists can showcase their talents and connect
-              with clients who value quality performances. We believe that every event
-              deserves exceptional artistry, and every talented performer deserves
-              meaningful opportunities.
-            </p>
+    <div className="app-container">
+      <Navbar />
 
-            <h3>What We Offer</h3>
-            <p>
-              For event organizers: Access to verified professional performers, an easy
-              booking system, and quality assurance for your events.
-            </p>
-            <p>
-              For artists: Professional profile showcase, direct client connections, and
-              opportunities to grow your artistic career.
-            </p>
-
-            <h3>Our Values</h3>
-            <p>
-              We are committed to excellence, authenticity, and fostering genuine
-              connections within the artistic community. Every artist on our platform is
-              carefully verified to ensure the highest standards of professionalism and
-              talent.
-            </p>
+      <main className="about-page">
+        <header className="about-banner">
+          <img
+            src="/images/about-curtain.webp"
+            alt="A violet stage curtain, closed, under low light"
+            width="1600"
+            height="800"
+            fetchPriority="high"
+            decoding="async"
+          />
+          <div className="about-banner__text">
+            <p className="eyebrow">About Akrit</p>
+            <h1>Every event deserves exceptional artistry</h1>
           </div>
-        </div>
-      </div>
-    </section>
+        </header>
+
+        <section className="about-section">
+          <div className="section-container about-columns">
+            <article>
+              <h2>Our mission</h2>
+              <p>
+                Akrit was founded with a simple yet powerful vision: to create a seamless
+                platform where professional artists can showcase their talents and connect
+                with clients who value quality performances. We believe that every event
+                deserves exceptional artistry, and every talented performer deserves
+                meaningful opportunities.
+              </p>
+            </article>
+
+            <article>
+              <h2>What we offer</h2>
+              <p>
+                For event organizers: access to verified professional performers, an easy
+                booking system, and quality assurance for your events.
+              </p>
+              <p>
+                For artists: a professional profile showcase, direct client connections, and
+                opportunities to grow your artistic career.
+              </p>
+            </article>
+
+            <article>
+              <h2>Our values</h2>
+              <p>
+                We are committed to excellence, authenticity, and fostering genuine
+                connections within the artistic community. Every artist on our platform is
+                carefully verified to ensure the highest standards of professionalism and
+                talent.
+              </p>
+            </article>
+          </div>
+
+          <div className="section-container about-cta">
+            <Link to="/auth" className="btn btn-purple btn-lg">Get started</Link>
+            <Link to="/" className="btn btn-ghost btn-lg">Back to home</Link>
+          </div>
+        </section>
+      </main>
+
+      <Footer />
+    </div>
   );
 };
 

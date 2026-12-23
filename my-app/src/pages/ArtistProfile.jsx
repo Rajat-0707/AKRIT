@@ -9,6 +9,7 @@ import "../css/ArtistProfile.css";
 import { apiBase, fetchJSON } from "../utils/api";
 import { getUser } from "../utils/auth";
 import { getAvatarSrc, getInitialsAvatarSVG } from "../utils/avatar";
+import { toast } from "../utils/toast";
 
 export default function ArtistProfile() {
   const { id } = useParams();
@@ -19,7 +20,6 @@ export default function ArtistProfile() {
   const [loading, setLoading] = useState(!location.state?.artist);
   const [error, setError] = useState("");
   const [showBookingModal, setShowBookingModal] = useState(false);
-  const [bookingSuccess, setBookingSuccess] = useState(false);
   const [imgError, setImgError] = useState(false);
 
   const breadcrumbs = useMemo(() => [
@@ -170,20 +170,11 @@ export default function ArtistProfile() {
           onClose={() => setShowBookingModal(false)}
           onSuccess={() => {
             setShowBookingModal(false);
-            setBookingSuccess(true);
-            setTimeout(() => setBookingSuccess(false), 5000);
+            toast.success("Booking request sent. You can track it in My Requests.");
           }}
         />
       )}
 
-      {bookingSuccess && (
-        <div className="success-toast">
-          <div className="toast-content">
-            <span className="toast-icon">✓</span>
-            <span>Booking request sent successfully!</span>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

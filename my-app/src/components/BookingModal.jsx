@@ -2,9 +2,10 @@ import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { apiBase } from "../utils/api";
-import { DEFAULT_AVATAR_SVG } from "../utils/avatar";
+import { getAvatarSrc } from "../utils/avatar";
 import { authFetch } from "../utils/auth";
 import "../css/BookingModal.css";
+import LoadingDots from "./LoadingDots";
 
 export default function BookingModal({ artist, onClose, onSuccess }) {
   const [form, setForm] = useState({
@@ -65,7 +66,7 @@ export default function BookingModal({ artist, onClose, onSuccess }) {
 
             <div className="booking-artist-info">
               <img
-                src={artist.img || artist.img_url || '/avt.png'}
+                src={getAvatarSrc(artist)}
                 alt={artist.name}
                 className="booking-artist-avatar"
               />
@@ -208,8 +209,8 @@ export default function BookingModal({ artist, onClose, onSuccess }) {
                 <Button type="button" variant="outline" onClick={onClose} disabled={submitting}>
                   Cancel
                 </Button>
-                <Button type="submit" className="btn-primary" disabled={submitting}>
-                  {submitting ? "Sending..." : "Send Request"}
+                <Button type="submit" className={`btn-primary${submitting ? " is-loading" : ""}`} disabled={submitting} aria-busy={submitting}>
+                  {submitting ? <>Sending<LoadingDots /></> : "Send Request"}
                 </Button>
               </div>
             </form>

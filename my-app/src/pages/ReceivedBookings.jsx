@@ -6,7 +6,9 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { apiBase } from "../utils/api";
 import { authFetch, getUser } from "../utils/auth";
+import { toast } from "../utils/toast";
 import "../css/ReceivedBookings.css";
+import LoadingDots from "../components/LoadingDots";
 
 export default function ReceivedBookings() {
   const navigate = useNavigate();
@@ -17,6 +19,7 @@ export default function ReceivedBookings() {
   const [filter, setFilter] = useState("all");
   const [respondingTo, setRespondingTo] = useState(null);
   const [responseText, setResponseText] = useState("");
+  const [busy, setBusy] = useState(null); // "<bookingId>:<status>" while a status change is in flight
 
   useEffect(() => {
     if (!user || user.role !== 'artist') {
@@ -46,7 +49,15 @@ export default function ReceivedBookings() {
     }
   };
 
+  const STATUS_DONE = {
+    accepted: "Booking accepted",
+    rejected: "Booking declined",
+    completed: "Booking marked as completed",
+  };
+
   const updateBookingStatus = async (bookingId, status) => {
+    if (busy) return;
+    setBusy(`${bookingId}:${status}`);
     try {
       const res = await authFetch(`${apiBase()}/api/bookings/${bookingId}/status`, {
         method: "PATCH",
@@ -65,10 +76,12 @@ export default function ReceivedBookings() {
 
       setRespondingTo(null);
       setResponseText("");
+      toast.success(STATUS_DONE[status] || "Booking updated");
       fetchBookings();
     } catch (err) {
-      console.error("Error updating booking:", err);
-      alert(err.message || "Failed to update booking");
+      toast.error(err.message || "Could not update the booking. Please try again.");
+    } finally {
+      setBusy(null);
     }
   };
 
@@ -179,7 +192,7 @@ export default function ReceivedBookings() {
                   className="btn-primary"
                   onClick={() => navigate('/dashboard')}
                   style={{
-                    background: 'linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%)',
+                    background: 'var(--primary-purple)',
                     color: 'white',
                     border: 'none',
                     padding: '0.75rem 1.5rem',
@@ -304,16 +317,20 @@ export default function ReceivedBookings() {
                                 Cancel
                               </Button>
                               <Button
-                                className="accept-btn"
+                                className={`accept-btn${busy === `${booking._id}:accepted` ? " is-loading" : ""}`}
+                                disabled={!!busy}
+                                aria-busy={busy === `${booking._id}:accepted`}
                                 onClick={() => updateBookingStatus(booking._id, "accepted")}
                               >
-                                Accept Booking
+                                {busy === `${booking._id}:accepted` ? <>Accepting<LoadingDots /></> : "Accept Booking"}
                               </Button>
                               <Button
-                                className="reject-btn"
+                                className={`reject-btn${busy === `${booking._id}:rejected` ? " is-loading" : ""}`}
+                                disabled={!!busy}
+                                aria-busy={busy === `${booking._id}:rejected`}
                                 onClick={() => updateBookingStatus(booking._id, "rejected")}
                               >
-                                Decline
+                                {busy === `${booking._id}:rejected` ? <>Declining<LoadingDots /></> : "Decline"}
                               </Button>
                             </div>
                           </div>
@@ -333,10 +350,12 @@ export default function ReceivedBookings() {
                     {booking.status === "accepted" && (
                       <div className="booking-actions">
                         <Button
-                          className="complete-btn"
+                          className={`complete-btn${busy === `${booking._id}:completed` ? " is-loading" : ""}`}
+                          disabled={!!busy}
+                          aria-busy={busy === `${booking._id}:completed`}
                           onClick={() => updateBookingStatus(booking._id, "completed")}
                         >
-                          Mark as Completed
+                          {busy === `${booking._id}:completed` ? <>Saving<LoadingDots /></> : "Mark as Completed"}
                         </Button>
                       </div>
                     )}

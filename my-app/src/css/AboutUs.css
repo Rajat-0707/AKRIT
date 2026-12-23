@@ -3,6 +3,8 @@
 }
 
 .aboutus-container {
+  max-width: 1200px;
+  margin: 0 auto;
   display: grid;
   grid-template-columns: 1.2fr 1fr; 
   gap: var(--space-12);
@@ -61,9 +63,11 @@
 }
 
 .badge-title {
-  font-weight: 800;
+  font-family: var(--font-display);
+  font-weight: 600;
   color: var(--text-primary);
-  font-size: 1.25rem;
+  font-size: 1.15rem;
+  white-space: nowrap;
 }
 
 .badge-sub {
@@ -79,17 +83,18 @@
 
 .aboutus-eyebrow {
   display: inline-block;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.16em;
   color: var(--primary-purple);
   font-weight: 700;
-  font-size: 0.95rem; 
+  font-size: 0.78rem;
   margin-bottom: var(--space-2);
   text-transform: uppercase;
 }
 
 .aboutus-title {
   font-size: clamp(2rem, 4vw, 3rem);
-  font-weight: 800;
+  font-weight: 650;
+  text-wrap: balance;
   color: var(--text-primary);
   margin: 0 0 var(--space-4) 0;
   line-height: 1.15;

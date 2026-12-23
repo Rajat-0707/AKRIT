@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { clearToken, getToken } from "../utils/auth";
+import { toast } from "../utils/toast";
 
 const Navbar = () => {
   const [showMobileMenu, setShowMobileMenu] = useState(false);
@@ -9,8 +10,27 @@ const Navbar = () => {
   const [userName, setUserName] = useState("");
   const [userRole, setUserRole] = useState("");
   const [theme, setTheme] = useState(localStorage.getItem("theme") || "light");
+  const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
+
+  // Shrink the header once the page scrolls; rAF keeps it to one update per frame.
+  useEffect(() => {
+    let frame = 0;
+    const onScroll = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        setScrolled(window.scrollY > 8);
+      });
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, []);
 
   useEffect(() => {
     if (theme === "dark") {
@@ -26,6 +46,19 @@ const Navbar = () => {
   };
 
   const isHome = location.pathname === "/";
+
+  // Home-page sections (dashboard, find artists, about, contact) are reachable from
+  // every page: scroll if we are already home, otherwise go home and let Home scroll
+  // once the section has rendered (see Home.jsx).
+  const goToSection = (id) => {
+    setShowMobileMenu(false);
+    const el = isHome ? document.getElementById(id) : null;
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else {
+      navigate("/", { state: { scrollTo: id } });
+    }
+  };
 
   const serviceCategories = [
     { id: "singer", name: "Vocalists", description: "Professional singers for events" },
@@ -76,33 +109,23 @@ const Navbar = () => {
     setIsAuthed(false);
     setUserName("");
     setUserRole("");
+    toast.success("You have been logged out");
     navigate("/login");
   };
 
   return (
-    <nav className="navbar">
+    <nav className={`navbar${scrolled ? " navbar--scrolled" : ""}`} aria-label="Main">
       <Link to="/" className="navbar-title" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
- <img src="/logo.png" alt="Akrit logo" style={{ height: 36, width: 36, objectFit: "contain", marginRight: 8 , display: "inline-block", backgroundColor: "transparent"}} />        Akrit
+        <img className="navbar-mark" src="/logo-mark.png" width="32" height="32" alt="" />
+        Akrit
       </Link>
 
       <div className="navbar-menu desktop-menu">
         {isAuthed && userRole !== 'artist' ? (
           <>
             <button
-              className={`nav-item ${isHome && document.getElementById('find-artists') ? 'active' : ''}`}
-              onClick={(e) => {
-                e.preventDefault();
-                if (location.pathname !== '/') {
-                  navigate('/');
-                  setTimeout(() => {
-                    const el = document.getElementById("find-artists");
-                    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-                  }, 100);
-                } else {
-                  const el = document.getElementById("find-artists");
-                  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-                }
-              }}
+              className={`nav-item ${isHome ? 'active' : ''}`}
+              onClick={() => goToSection("find-artists")}
             >
               Find Artists
             </button>
@@ -130,14 +153,8 @@ const Navbar = () => {
         {isAuthed && userRole === 'artist' && (
           <>
             <button
-              className={`nav-item ${location.pathname.startsWith('/dashboard') ? 'active' : ''}`}
-              onClick={(e) => {
-                e.preventDefault();
-                const el = document.getElementById("artist-dashboard");
-                if (el) {
-                  el.scrollIntoView({ behavior: "smooth", block: "start" });
-                }
-              }}
+              className={`nav-item ${isHome || location.pathname.startsWith('/dashboard') ? 'active' : ''}`}
+              onClick={() => goToSection("artist-dashboard")}
             >
               Dashboard
             </button>
@@ -150,37 +167,20 @@ const Navbar = () => {
           </>
         )}
  
-        {isHome ? (
-          <>
-            <a
-              href="#about"
-              className={`nav-item ${false ? 'active' : ''}`}
-              onClick={(e) => {
-                e.preventDefault();
-                const el = document.getElementById("about");
-                if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-              }}
-            >
-              About Us
-            </a>
-            <a
-              href="#contact"
-              className={`nav-item ${false ? 'active' : ''}`}
-              onClick={(e) => {
-                e.preventDefault();
-                const el = document.getElementById("contact");
-                if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-              }}
-            >
-              Contact Us
-            </a>
-          </>
-        ) : (
-          <>
-            <Link to="/" className="nav-item">About Us</Link>
-            <Link to="/" className="nav-item">Contact Us</Link>
-          </>
-        )}
+        <a
+          href="/#about"
+          className="nav-item"
+          onClick={(e) => { e.preventDefault(); goToSection("about"); }}
+        >
+          About Us
+        </a>
+        <a
+          href="/#contact"
+          className="nav-item"
+          onClick={(e) => { e.preventDefault(); goToSection("contact"); }}
+        >
+          Contact Us
+        </a>
 
         <div className="dropdown"
              onMouseLeave={() => setShowServicesDropdown(false)}>
@@ -221,21 +221,31 @@ const Navbar = () => {
 
         {isAuthed ? (
           <>
-            {userName && userRole !== 'artist' && <span className="nav-item" style={{ opacity: 0.8 }}>Hi, {userName}</span>}
+            {userName && userRole !== 'artist' && <span className="nav-item nav-greeting" style={{ opacity: 0.8 }}>Hi, {userName}</span>}
             <button className="nav-item" onClick={doLogout}>Logout</button>
           </>
         ) : (
           <Link to="/login" className="nav-item">Login</Link>
         )}
-        <button className="nav-item" onClick={toggleTheme} style={{ fontSize: "1.2rem", padding: "0 0.5rem" }} aria-label="Toggle theme">
-          {theme === "light" ? "🌙" : "☀️"}
+        <button
+          className="nav-item theme-toggle"
+          onClick={toggleTheme}
+          aria-label={theme === "light" ? "Switch to dark mode" : "Switch to light mode"}
+          title={theme === "light" ? "Dark mode" : "Light mode"}
+        >
+          {theme === "light" ? (
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg>
+          ) : (
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
+          )}
         </button>
       </div>
 
       <button
         className="mobile-menu-button"
         onClick={() => setShowMobileMenu((s) => !s)}
-        aria-label="Toggle menu"
+        aria-label={showMobileMenu ? "Close menu" : "Open menu"}
+        aria-expanded={showMobileMenu}
       >
         <span className={`hamburger-line ${showMobileMenu ? "active" : ""}`}></span>
         <span className={`hamburger-line ${showMobileMenu ? "active" : ""}`}></span>
@@ -249,19 +259,7 @@ const Navbar = () => {
                 <>
                   <button
                     className="mobile-nav-item"
-                    onClick={() => {
-                      setShowMobileMenu(false);
-                      if (location.pathname !== '/') {
-                        navigate('/');
-                        setTimeout(() => {
-                          const el = document.getElementById("find-artists");
-                          if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-                        }, 100);
-                      } else {
-                        const el = document.getElementById("find-artists");
-                        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-                      }
-                    }}
+                    onClick={() => goToSection("find-artists")}
                   >
                     Find Artists
                   </button>
@@ -278,13 +276,7 @@ const Navbar = () => {
                 <>
                   <button
                     className="mobile-nav-item"
-                    onClick={() => {
-                      setShowMobileMenu(false);
-                      const el = document.getElementById("artist-dashboard");
-                      if (el) {
-                        el.scrollIntoView({ behavior: "smooth", block: "start" });
-                      }
-                    }}
+                    onClick={() => goToSection("artist-dashboard")}
                   >
                     Dashboard
                   </button>
@@ -305,37 +297,13 @@ const Navbar = () => {
  
           <button
             className="mobile-nav-item"
-            onClick={() => {
-              setShowMobileMenu(false);
-              if (location.pathname !== '/') {
-                navigate('/');
-                setTimeout(() => {
-                  const el = document.getElementById("about");
-                  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-                }, 100);
-              } else {
-                const el = document.getElementById("about");
-                if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-              }
-            }}
+            onClick={() => goToSection("about")}
           >
             About Us
           </button>
           <button
             className="mobile-nav-item"
-            onClick={() => {
-              setShowMobileMenu(false);
-              if (location.pathname !== '/') {
-                navigate('/');
-                setTimeout(() => {
-                  const el = document.getElementById("contact");
-                  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-                }, 100);
-              } else {
-                const el = document.getElementById("contact");
-                if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-              }
-            }}
+            onClick={() => goToSection("contact")}
           >
             Contact Us
           </button>
@@ -345,7 +313,7 @@ const Navbar = () => {
             <Link className="mobile-nav-item" to="/login" onClick={() => setShowMobileMenu(false)}>Login</Link>
           )}
           <button className="mobile-nav-item" onClick={() => { toggleTheme(); setShowMobileMenu(false); }} aria-label="Toggle theme" style={{ border: "none", background: "none", cursor: "pointer", fontFamily: "inherit" }}>
-            {theme === "light" ? "Dark Mode 🌙" : "Light Mode ☀️"}
+            {theme === "light" ? "Dark mode" : "Light mode"}
           </button>
         </div>
     </nav>
