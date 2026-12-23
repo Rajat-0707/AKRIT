@@ -16,5 +16,5 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Uploads (optional - uncomment if you don't want to track uploads)
-# uploads/
+# Uploaded photos are user data, not source code
+uploads/
